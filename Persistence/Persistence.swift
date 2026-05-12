@@ -82,7 +82,28 @@ struct PersistenceController {
         })
         //        container.viewContext.automaticallyMergesChangesFromParent = true
         
+        PersistenceController.seedFirstSlotIfNeeded(context: container.viewContext)
+    }
+    
+    /// Ensure at least one 🐔🥚 exists. On first run of the multi-chicken build this
+    /// transfers legacy single-slot @AppStorage values into the first slot.
+    static func seedFirstSlotIfNeeded(context: NSManagedObjectContext) {
+        let req: NSFetchRequest<🐔🥚> = 🐔🥚.fetchRequest()
+        req.fetchLimit = 1
+        if let count = try? context.count(for: req), count > 0 { return }
         
+        let egg = 🐔🥚(context: context)
+        egg.id = UUID()
+        egg.createdAt = Date()
+        egg.order = 0
+        
+        let defaults = UserDefaults.standard
+        egg.playSpeed = defaults.object(forKey: "PlaySpeed") as? Double ?? 0.5
+        egg.autoReverse = defaults.object(forKey: "AutoReverse") as? Bool ?? true
+        egg.speedProportional = defaults.object(forKey: "SpeedProportional") as? Bool ?? true
+        egg.gifId = defaults.string(forKey: "CurrentImageSetString")
+        
+        _ = save(context: context)
     }
     
     //  TODO: 加载其他的人的自定义包

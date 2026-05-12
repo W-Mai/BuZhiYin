@@ -78,22 +78,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     func applicationDidFinishLaunching(_ aNotification: Notification) {
-        let menuItem = NSMenuItem()
-        menuItem.title = "退出"
-        menuItem.target = self
-        menuItem.action = #selector(exitApp)
-        let menu = NSMenu()
-        menu.addItem(NSMenuItem(title: "设置", action: #selector(openSettings), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "退出", action: #selector(exitApp), keyEquivalent: ""))
-        
-        let contentView = 🐔ViewAuto(width: iconMinWidth, height: iconMinWidth).environment(\.managedObjectContext, persistenceController.container.viewContext)
-        let mainView = NSHostingView(rootView: contentView)
-        mainView.frame = NSRect(x: 0, y: 0, width: iconMinWidth, height: iconMinWidth)
-        
-        statusBarItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength < iconMinWidth ? iconMinWidth : NSStatusItem.variableLength)
-        statusBarItem?.menu = menu
-        statusBarItem?.button?.title = " "
-        statusBarItem?.button?.addSubview(mainView)
+        🐔🪺.shared.bootstrap(context: persistenceController.container.viewContext)
         
         // issue #33: only auto-show settings on first launch; later launches keep quiet
         let defaults = UserDefaults.standard

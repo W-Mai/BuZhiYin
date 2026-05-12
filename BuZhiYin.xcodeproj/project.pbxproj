@@ -39,6 +39,8 @@
 		AA0000000000000000000011 /* 📡🐔.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* 📡🐔.swift */; };
 		AA0000000000000000000012 /* 🧠🐔.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* 🧠🐔.swift */; };
 		AA0000000000000000000013 /* 🐔🪹.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* 🐔🪹.swift */; };
+		AA0000000000000000000014 /* 🐔🪺.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000004 /* 🐔🪺.swift */; };
+		AA0000000000000000000015 /* 🐔🥚Item.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000005 /* 🐔🥚Item.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -78,6 +80,8 @@
 		AA0000000000000000000001 /* 📡🐔.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "📡🐔.swift"; sourceTree = "<group>"; };
 		AA0000000000000000000002 /* 🧠🐔.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🧠🐔.swift"; sourceTree = "<group>"; };
 		AA0000000000000000000003 /* 🐔🪹.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🐔🪹.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000004 /* 🐔🪺.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🐔🪺.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000005 /* 🐔🥚Item.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🐔🥚Item.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -163,6 +167,7 @@
 				45A3126129AD366C0069F735 /* DefaultGIF */,
 				45E8EA252974541E000D163E /* SettingsView.swift */,
 				AA00000000000000000000F0 /* Sensors */,
+				AA00000000000000000000F1 /* Nest */,
 				D828C8D9296C25930017BF51 /* 🐔App.swift */,
 				D83C2A17296C860900697CA3 /* 🐔View.swift */,
 				D828C8DD296C25940017BF51 /* Assets.xcassets */,
@@ -188,6 +193,15 @@
 				AA0000000000000000000003 /* 🐔🪹.swift */,
 			);
 			path = Sensors;
+			sourceTree = "<group>";
+		};
+		AA00000000000000000000F1 /* Nest */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000004 /* 🐔🪺.swift */,
+				AA0000000000000000000005 /* 🐔🥚Item.swift */,
+			);
+			path = Nest;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -318,6 +332,8 @@
 				AA0000000000000000000011 /* 📡🐔.swift in Sources */,
 				AA0000000000000000000012 /* 🧠🐔.swift in Sources */,
 				AA0000000000000000000013 /* 🐔🪹.swift in Sources */,
+				AA0000000000000000000014 /* 🐔🪺.swift in Sources */,
+				AA0000000000000000000015 /* 🐔🥚Item.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -10,11 +10,7 @@ import LaunchAtLogin
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
-    @AppStorage("AutoReverse") private var autoReverse = true
-    @AppStorage("SpeedProportional") private var speedProportional = true
-    @AppStorage("CurrentImageSetString") private var currentImageSet: String?
     @AppStorage("ThemeMode") private var themeMode = 0
-    @AppStorage("PlaySpeed") private var playSpeed = 0.5
     
     @Environment(\.managedObjectContext) private var viewContext
     @FetchRequest(
@@ -22,132 +18,44 @@ struct SettingsView: View {
         animation: .easeInOut)
     private var items: FetchedResults<ZhiyinEntity>
     
+    @FetchRequest(
+        sortDescriptors: [
+            NSSortDescriptor(keyPath: \🐔🥚.order, ascending: true),
+            NSSortDescriptor(keyPath: \🐔🥚.createdAt, ascending: true),
+        ],
+        animation: .easeInOut)
+    private var slots: FetchedResults<🐔🥚>
+    
+    @State private var selectedSlotId: UUID?
     @State private var isPresented = false
     @State private var pop = false
+    
+    private var selectedSlot: 🐔🥚? {
+        if let id = selectedSlotId, let hit = slots.first(where: { $0.id == id }) {
+            return hit
+        }
+        return slots.first
+    }
+    
+    private func setCurrentImageSet(_ id: String?) {
+        selectedSlot?.gifId = id
+        _ = PersistenceController.save(context: viewContext)
+    }
     
     var body: some View {
         TabView {
             
-            // MARK: TAB 1 鸡础设置
-            VStack {
-                if isPresented {
-                    ScrollViewReader { scrollView in
-                        ScrollView(showsIndicators: false) {
-                            VStack {
-                                ForEach(items) { item in
-                                    let sizeScale = currentImageSet == item.id?.uuidString ? 1.5 : 1
-                                    
-                                    HStack {
-                                        🐔View(entity: item, factor: currentImageSet == item.id?.uuidString ? 0.1 : 0.5).frame(
-                                            width: 30 * sizeScale,
-                                            height: 30 * sizeScale
-                                        )
-                                        .cornerRadius(8).animation(.none)
-                                        Text(item.name!)
-                                        Spacer()
-                                        
-                                        if currentImageSet == item.id?.uuidString {
-                                            EditButtonWithPopover(isPresented: $pop) {
-                                                Edit🐔View(item: item)
-                                            }
-                                        }
-                                    }
-                                    .padding(4)
-                                    .background(Color.secondary.colorInvert())
-                                    .clipShape(
-                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    )
-                                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .stroke(currentImageSet == item.id?.uuidString
-                                                ? Color.accentColor
-                                                : Color.clear, lineWidth: 2)
-                                    )
-                                    .frame(height: 32 * sizeScale)
-                                    .scaleEffect(currentImageSet == item.id?.uuidString ? 1 : 0.86)
-                                    .onTapGesture {
-                                        currentImageSet = item.id?.uuidString
-                                    }.id(item.id!.uuidString)
-                                }
-                                .onChange(of: currentImageSet) { newValue in
-                                    withAnimation {
-                                        scrollView.scrollTo(currentImageSet, anchor: .center)
-                                    }
-                                }
-                                
-                                // 添加新的只因
-                                if items.count == 0 {
-                                    Button {
-                                        _ = PersistenceController.fillWithDefault🐔(context: viewContext)
-                                        _ = PersistenceController.save(context: viewContext)
-                                        currentImageSet = "EF2FA09B-20C4-4078-84AD-6879DF5D2DC5"
-                                    } label: {
-                                        HStack {
-                                            Label("添加默认小🐔们！！", systemImage: "plus.square")
-                                                .foregroundColor(.white)
-                                                .frame(maxWidth: .infinity)
-                                        }
-                                        .padding(8)
-                                        .background(Color.accentColor)
-                                        .clipShape(
-                                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        )
-                                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                            .stroke(Color.accentColor)
-                                        )
-                                    }.buttonStyle(.plain)
-                                    Text("或者")
-                                }
-                                
-                                Button {
-                                    let newZhiyin = PersistenceController.createDefault🐔(context: viewContext)
-                                    currentImageSet = newZhiyin.id?.uuidString
-                                    pop = true
-                                    _ = PersistenceController.save(context: viewContext)
-                                } label: {
-                                    HStack {
-                                        Label("+1只🐔！", systemImage: "plus.square.dashed")
-                                    }
-                                    .padding(8)
-                                    .background(Color.secondary.colorInvert())
-                                    .clipShape(
-                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    )
-                                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .stroke(Color.secondary)
-                                    )
-                                }.buttonStyle(.plain)
-                            }
-                            .padding(10)
-                        }
-                        .padding(4)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .stroke( Color.gray.opacity(0.2), lineWidth: 2)
-                                .padding(4)
-                        ).onAppear {
-                            withAnimation {
-                                scrollView.scrollTo(currentImageSet, anchor: .center)
-                            }
-                        }
-                    }.animation(.spring(response: 0.2))}
-                
-                Form {
-                    Picker(selection: $themeMode, label: Text("主\t题")) {
-                        Text("明亮").tag(0)
-                        Text("暗黑").tag(1)
-                        Text("跟随系统").tag(2)
-                    }
-                    Toggle("自动反转播放", isOn: $autoReverse).toggleStyle(.switch)
-                    Toggle("速度正比CPU", isOn: $speedProportional).toggleStyle(.switch)
-                    
-                    Slider(value: $playSpeed) {
-                        Text("只因速")
-                    }
-                }.padding()
-            }
+            // MARK: TAB 1 鸡窝管理
+            🐔🪺ManagementView(
+                slots: Array(slots),
+                selectedSlotId: $selectedSlotId,
+                context: viewContext,
+                gifItems: Array(items),
+                isPresented: isPresented
+            )
             .padding()
-            .frame(width: 300, height: 400)
-            .tabItem {Label("鸡础设置", systemImage: "gear")}
+            .frame(width: 360, height: 480)
+            .tabItem { Label("鸡窝管理", systemImage: "square.grid.2x2") }
             
             // MARK: TAB 2 高只因设置
             VStack(alignment: .leading, spacing: 10) {
@@ -155,6 +63,11 @@ struct SettingsView: View {
                     Label("通常", systemImage: "paintbrush").font(.subheadline)
                     Form {
                         LaunchAtLogin.Toggle("开🐔自动太美").toggleStyle(.switch).frame(maxWidth: .infinity)
+                        Picker(selection: $themeMode, label: Text("主\t题")) {
+                            Text("明亮").tag(0)
+                            Text("暗黑").tag(1)
+                            Text("跟随系统").tag(2)
+                        }
                     }
                 }
                 .padding()
@@ -176,7 +89,7 @@ struct SettingsView: View {
                             _ = PersistenceController.cleanWithDefault🐔(context: viewContext)
                         } else {
                             _ = PersistenceController.fillWithDefault🐔(context: viewContext)
-                            currentImageSet = "EF2FA09B-20C4-4078-84AD-6879DF5D2DC5"
+                            setCurrentImageSet("EF2FA09B-20C4-4078-84AD-6879DF5D2DC5")
                         }
                         _ = PersistenceController.save(context: viewContext)
                         
@@ -284,6 +197,294 @@ struct FriendLinksView: View {
 struct SettingsView_Previews: PreviewProvider {
     static var previews: some View {
         SettingsView().environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+    }
+}
+
+struct 🐔🪺ManagementView: View {
+    let slots: [🐔🥚]
+    @Binding var selectedSlotId: UUID?
+    let context: NSManagedObjectContext
+    let gifItems: [ZhiyinEntity]
+    let isPresented: Bool
+    
+    private var activeSlot: 🐔🥚? {
+        if let id = selectedSlotId, let hit = slots.first(where: { $0.id == id }) {
+            return hit
+        }
+        return slots.first
+    }
+    
+    var body: some View {
+        VStack(spacing: 8) {
+            // slot list only shown when there are 2+, to avoid one-row list chrome overhead
+            if slots.count > 1 {
+                🐔🪺SlotStrip(
+                    slots: slots,
+                    selectedId: activeSlot?.id,
+                    onSelect: { selectedSlotId = $0 },
+                    onDelete: { id in
+                        🐔🪺.shared.confirmAndRemoveSlot(id: id)
+                        if selectedSlotId == id { selectedSlotId = nil }
+                    }
+                )
+            }
+            
+            if let slot = activeSlot {
+                🐔🪺Detail(
+                    slot: slot,
+                    context: context,
+                    gifItems: gifItems,
+                    isPresented: isPresented
+                )
+            } else {
+                Text("空").foregroundColor(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            
+            Button {
+                if let egg = 🐔🪺.shared.addSlot() {
+                    selectedSlotId = egg.id
+                }
+            } label: {
+                Label("+1只🐔", systemImage: "plus.square.dashed")
+                    .frame(maxWidth: .infinity)
+                    .padding(6)
+            }
+            .buttonStyle(.plain)
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gray.opacity(0.4)))
+        }
+    }
+}
+
+/// horizontal strip of slot chips; only rendered when slots.count > 1
+struct 🐔🪺SlotStrip: View {
+    let slots: [🐔🥚]
+    let selectedId: UUID?
+    let onSelect: (UUID?) -> Void
+    let onDelete: (UUID) -> Void
+    
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 2) {
+                ForEach(Array(slots.enumerated()), id: \.element.id) { idx, slot in
+                    🐔🪺Chip(
+                        slot: slot,
+                        index: idx,
+                        isSelected: slot.id == selectedId,
+                        canDelete: slots.count > 1,
+                        onTap: { onSelect(slot.id) },
+                        onDelete: { if let id = slot.id { onDelete(id) } }
+                    )
+                    .transition(.asymmetric(
+                        insertion: .scale(scale: 0.3).combined(with: .opacity),
+                        removal: .scale(scale: 0.6).combined(with: .opacity)
+                    ))
+                }
+            }
+            .padding(.horizontal, 4)
+            .animation(.spring(response: 0.35, dampingFraction: 0.7), value: slots.map { $0.id })
+        }
+        .frame(height: 64)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.gray.opacity(0.25), lineWidth: 1)
+        )
+    }
+}
+
+struct 🐔🪺Chip: View {
+    @ObservedObject var slot: 🐔🥚
+    let index: Int
+    let isSelected: Bool
+    let canDelete: Bool
+    let onTap: () -> Void
+    let onDelete: () -> Void
+    
+    @Environment(\.managedObjectContext) private var viewContext
+    @State private var hover = false
+    
+    private var entity: ZhiyinEntity? {
+        guard let gifId = slot.gifId else { return nil }
+        let req: NSFetchRequest<ZhiyinEntity> = ZhiyinEntity.fetchRequest()
+        req.predicate = NSPredicate(format: "id=%@", gifId)
+        return (try? viewContext.fetch(req))?.first
+    }
+    
+    // selected chip runs faster so the user sees which one is live
+    private var factor: Float { isSelected ? 0.1 : 0.4 }
+    
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            🐔View(entity: entity, factor: factor)
+                .frame(width: 28, height: 28)
+                .padding(6)
+                .background(isSelected ? Color.accentColor.opacity(0.25) : Color.gray.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10)
+                    .stroke(isSelected ? Color.accentColor : Color.clear, lineWidth: 2))
+                .scaleEffect(isSelected ? 1.0 : (hover ? 0.95 : 0.82))
+                .animation(.spring(response: 0.28, dampingFraction: 0.6), value: isSelected)
+                .animation(.spring(response: 0.25, dampingFraction: 0.7), value: hover)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onTap)
+            
+            // always rendered; toggle via opacity to avoid hover-reentry flicker when
+            // cursor crosses between chip and close button
+            if canDelete {
+                Button(action: onDelete) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 14))
+                        .foregroundColor(.red)
+                        .background(Circle().fill(Color.white).padding(2))
+                        .frame(width: 22, height: 22)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .opacity(hover ? 1 : 0)
+                .animation(.easeOut(duration: 0.12), value: hover)
+                .offset(x: 4, y: -4)
+            }
+        }
+        .frame(width: 52, height: 52)
+        .onHover { hover = $0 }
+    }
+}
+
+struct 🐔🪺Detail: View {
+    @ObservedObject var slot: 🐔🥚
+    let context: NSManagedObjectContext
+    let gifItems: [ZhiyinEntity]
+    let isPresented: Bool
+    
+    @State private var pop = false
+    
+    var body: some View {
+        VStack(spacing: 10) {
+            🥚GifPicker(
+                slot: slot,
+                items: gifItems,
+                context: context,
+                pop: $pop,
+                isPresented: isPresented
+            )
+            
+            Form {
+                Toggle("自动反转播放", isOn: Binding(
+                    get: { slot.autoReverse },
+                    set: { slot.autoReverse = $0; _ = PersistenceController.save(context: context) }
+                )).toggleStyle(.switch)
+                
+                Toggle("速度正比CPU", isOn: Binding(
+                    get: { slot.speedProportional },
+                    set: { slot.speedProportional = $0; _ = PersistenceController.save(context: context) }
+                )).toggleStyle(.switch)
+                
+                Slider(value: Binding(
+                    get: { slot.playSpeed },
+                    set: { slot.playSpeed = $0; _ = PersistenceController.save(context: context) }
+                )) {
+                    Text("只因速")
+                }
+            }
+        }
+    }
+}
+
+/// GIF library + per-slot picker. Driven by slot.gifId so no outside AppStorage.
+struct 🥚GifPicker: View {
+    @ObservedObject var slot: 🐔🥚
+    let items: [ZhiyinEntity]
+    let context: NSManagedObjectContext
+    @Binding var pop: Bool
+    let isPresented: Bool
+    
+    private func setGifId(_ id: String?) {
+        slot.gifId = id
+        _ = PersistenceController.save(context: context)
+    }
+    
+    var body: some View {
+        if isPresented {
+            ScrollViewReader { scrollView in
+                ScrollView(showsIndicators: false) {
+                    VStack {
+                        ForEach(items) { item in
+                            let selected = slot.gifId == item.id?.uuidString
+                            let sizeScale: CGFloat = selected ? 1.5 : 1
+                            
+                            HStack {
+                                🐔View(entity: item, factor: selected ? 0.1 : 0.5).frame(
+                                    width: 30 * sizeScale,
+                                    height: 30 * sizeScale
+                                )
+                                .cornerRadius(8).animation(.none)
+                                Text(item.name!)
+                                Spacer()
+                                
+                                if selected {
+                                    EditButtonWithPopover(isPresented: $pop) {
+                                        Edit🐔View(item: item)
+                                    }
+                                }
+                            }
+                            .padding(4)
+                            .background(Color.secondary.colorInvert())
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .stroke(selected ? Color.accentColor : Color.clear, lineWidth: 2))
+                            .frame(height: 32 * sizeScale)
+                            .scaleEffect(selected ? 1 : 0.86)
+                            .onTapGesture {
+                                setGifId(item.id?.uuidString)
+                            }
+                            .id(item.id!.uuidString)
+                        }
+                        .onChange(of: slot.gifId) { newValue in
+                            withAnimation {
+                                scrollView.scrollTo(newValue, anchor: .center)
+                            }
+                        }
+                        
+                        if items.count == 0 {
+                            Button {
+                                _ = PersistenceController.fillWithDefault🐔(context: context)
+                                _ = PersistenceController.save(context: context)
+                                setGifId("EF2FA09B-20C4-4078-84AD-6879DF5D2DC5")
+                            } label: {
+                                Label("添加默认小🐔们！！", systemImage: "plus.square")
+                                    .foregroundColor(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(8)
+                                    .background(Color.accentColor)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }.buttonStyle(.plain)
+                            Text("或者")
+                        }
+                        
+                        Button {
+                            let newZhiyin = PersistenceController.createDefault🐔(context: context)
+                            setGifId(newZhiyin.id?.uuidString)
+                            pop = true
+                            _ = PersistenceController.save(context: context)
+                        } label: {
+                            Label("+1种🐔素材", systemImage: "plus.square.dashed")
+                                .padding(8)
+                                .background(Color.secondary.colorInvert())
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .stroke(Color.secondary))
+                        }.buttonStyle(.plain)
+                    }
+                    .padding(10)
+                }
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .stroke(Color.gray.opacity(0.2), lineWidth: 2)
+                    .padding(4))
+                .onAppear {
+                    withAnimation { scrollView.scrollTo(slot.gifId, anchor: .center) }
+                }
+            }.animation(.spring(response: 0.2))
+        }
     }
 }
 

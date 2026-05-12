@@ -88,11 +88,7 @@ struct 🐔ViewAuto: View {
     @ObservedObject private var 📡: 🧠🐔 = 🐔🪹.shared.cpu
     
     @Environment(\.managedObjectContext) private var viewContext
-    
-    @AppStorage("AutoReverse") private var autoReverse = true
-    @AppStorage("SpeedProportional") private var speedProportional = true
-    @AppStorage("CurrentImageSetString") private var currentImageSet: String = UUID().uuidString
-    @AppStorage("PlaySpeed") private var playSpeed = 0.5
+    @ObservedObject var slot: 🐔🥚
     
     @State var direction = 1
     @State var imageIndex = 0
@@ -101,38 +97,29 @@ struct 🐔ViewAuto: View {
     @State var height: CGFloat
     
     var entity: ZhiyinEntity? {
-        get {
-            let fetch_req: NSFetchRequest<ZhiyinEntity> = ZhiyinEntity.fetchRequest()
-            fetch_req.predicate = NSPredicate(format: "id=%@", currentImageSet)
-            
-            guard let res = try? viewContext.fetch(fetch_req) else {
-                return nil
-            }
-            
-            if res.count != 1 {
-                return nil
-            }
-            
-            return res.first!
-        }
+        guard let gifId = slot.gifId else { return nil }
+        let req: NSFetchRequest<ZhiyinEntity> = ZhiyinEntity.fetchRequest()
+        req.predicate = NSPredicate(format: "id=%@", gifId)
+        guard let res = try? viewContext.fetch(req), res.count == 1 else { return nil }
+        return res.first
     }
     
-    init(width:CGFloat, height: CGFloat ) {
+    init(width: CGFloat, height: CGFloat, slot: 🐔🥚) {
         self.width = width
         self.height = height
+        self.slot = slot
     }
     
     var body: some View {
-        
-        let factor = Float(( speedProportional
+        let factor = Float(( slot.speedProportional
                         ? 1.0001 - Double(📡.value)
-                        : Double(📡.value)) / 5 * (1.1 - playSpeed))
+                        : Double(📡.value)) / 5 * (1.1 - slot.playSpeed))
         
         VStack {
             🐔View(
                 entity: entity,
                 factor: clamp(factor, lowerBound: minInterval, upperBound: .infinity),
-                autoReverse: autoReverse
+                autoReverse: slot.autoReverse
             )
             .frame(width: width, height: height)
         }
@@ -141,6 +128,14 @@ struct 🐔ViewAuto: View {
 
 struct ContentView_Previews: PreviewProvider {
     static var previews: some View {
-        🐔ViewAuto(width: 100, height: 100).environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+        let ctx = PersistenceController.preview.container.viewContext
+        let egg = 🐔🥚(context: ctx)
+        egg.id = UUID()
+        egg.createdAt = Date()
+        egg.playSpeed = 0.5
+        egg.autoReverse = true
+        egg.speedProportional = true
+        return 🐔ViewAuto(width: 100, height: 100, slot: egg)
+            .environment(\.managedObjectContext, ctx)
     }
 }
