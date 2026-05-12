@@ -84,7 +84,8 @@ struct 🐔View: View {
 }
 
 struct 🐔ViewAuto: View {
-    @StateObject var cpuInfo = CpuUsage()
+    // any 📡🐔 can't be @ObservedObject (existential not concrete)
+    @ObservedObject private var 📡: 🧠🐔 = 🐔🪹.shared.cpu
     
     @Environment(\.managedObjectContext) private var viewContext
     
@@ -124,8 +125,8 @@ struct 🐔ViewAuto: View {
     var body: some View {
         
         let factor = Float(( speedProportional
-                        ? 1.0001 - Double(cpuInfo.cuse)
-                        : Double(cpuInfo.cuse)) / 5 * (1.1 - playSpeed))
+                        ? 1.0001 - Double(📡.value)
+                        : Double(📡.value)) / 5 * (1.1 - playSpeed))
         
         VStack {
             🐔View(

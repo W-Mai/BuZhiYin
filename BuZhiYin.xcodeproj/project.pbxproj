@@ -36,7 +36,9 @@
 		D828C8DE296C25940017BF51 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D828C8DD296C25940017BF51 /* Assets.xcassets */; };
 		D828C8E1296C25940017BF51 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D828C8E0296C25940017BF51 /* Preview Assets.xcassets */; };
 		D83C2A18296C860900697CA3 /* 🐔View.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83C2A17296C860900697CA3 /* 🐔View.swift */; };
-		D83C2A1A296C863500697CA3 /* CpuUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83C2A19296C863500697CA3 /* CpuUsage.swift */; };
+		AA0000000000000000000011 /* 📡🐔.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* 📡🐔.swift */; };
+		AA0000000000000000000012 /* 🧠🐔.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* 🧠🐔.swift */; };
+		AA0000000000000000000013 /* 🐔🪹.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* 🐔🪹.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -73,7 +75,9 @@
 		D828C8E0296C25940017BF51 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		D828C8E2296C25940017BF51 /* BuZhiYin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BuZhiYin.entitlements; sourceTree = "<group>"; };
 		D83C2A17296C860900697CA3 /* 🐔View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🐔View.swift"; sourceTree = "<group>"; };
-		D83C2A19296C863500697CA3 /* CpuUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CpuUsage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000001 /* 📡🐔.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "📡🐔.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000002 /* 🧠🐔.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🧠🐔.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000003 /* 🐔🪹.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🐔🪹.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,7 +162,7 @@
 			children = (
 				45A3126129AD366C0069F735 /* DefaultGIF */,
 				45E8EA252974541E000D163E /* SettingsView.swift */,
-				D83C2A19296C863500697CA3 /* CpuUsage.swift */,
+				AA00000000000000000000F0 /* Sensors */,
 				D828C8D9296C25930017BF51 /* 🐔App.swift */,
 				D83C2A17296C860900697CA3 /* 🐔View.swift */,
 				D828C8DD296C25940017BF51 /* Assets.xcassets */,
@@ -174,6 +178,16 @@
 				D828C8E0296C25940017BF51 /* Preview Assets.xcassets */,
 			);
 			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		AA00000000000000000000F0 /* Sensors */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000001 /* 📡🐔.swift */,
+				AA0000000000000000000002 /* 🧠🐔.swift */,
+				AA0000000000000000000003 /* 🐔🪹.swift */,
+			);
+			path = Sensors;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -300,8 +314,10 @@
 				458BE94129A1101200CC2D4B /* Utils.swift in Sources */,
 				454D58F429FE7C83006319A3 /* 🐔💩.swift in Sources */,
 				458BE93B299F4CB300CC2D4B /* Persistence.swift in Sources */,
-				D83C2A1A296C863500697CA3 /* CpuUsage.swift in Sources */,
 				D83C2A18296C860900697CA3 /* 🐔View.swift in Sources */,
+				AA0000000000000000000011 /* 📡🐔.swift in Sources */,
+				AA0000000000000000000012 /* 🧠🐔.swift in Sources */,
+				AA0000000000000000000013 /* 🐔🪹.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
