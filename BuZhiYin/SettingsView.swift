@@ -54,12 +54,12 @@ struct SettingsView: View {
                 isPresented: isPresented
             )
             .padding()
-            .frame(width: 360, height: 480)
+            .frame(width: 360, height: 480, alignment: .top)
             .tabItem { Label("鸡窝管理", systemImage: "square.grid.2x2") }
             
             // MARK: TAB 2 高只因设置
-            VStack(alignment: .leading, spacing: 10) {
-                VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 8) {
                     Label("通常", systemImage: "paintbrush").font(.subheadline)
                     Form {
                         LaunchAtLogin.Toggle("开🐔自动太美").toggleStyle(.switch).frame(maxWidth: .infinity)
@@ -111,23 +111,29 @@ struct SettingsView: View {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .stroke( Color.gray.opacity(0.2), lineWidth: 2)
                 )
-            }.padding()
-                .frame(width: 300)
-                .tabItem {Label("高只因设置", systemImage: "gearshape.2")}
+                
+                Spacer(minLength: 0)
+            }
+            .padding()
+            .frame(width: 360, height: 480, alignment: .top)
+            .tabItem { Label("高只因设置", systemImage: "gearshape.2") }
             
             // MARK: TAB 3 关于
-            Form {
-                Spacer()
+            VStack(spacing: 16) {
                 VStack {
                     Text("🐔🫵🏻\n🌞🈚️")
                         .font(.system(size: 80)).multilineTextAlignment(.center)
-                }.onTapGesture {
+                }
+                .onTapGesture {
                     NSWorkspace.shared.open(URL(string:"https://github.com/W-Mai/BuZhiYin")!)
-                }.frame(maxWidth: .infinity, minHeight: 200)
-                Spacer(minLength: 25)
+                }
+                .frame(maxWidth: .infinity)
                 FriendLinksView()
-            }.padding([.vertical]).frame(width: 300, height: 360)
-                .tabItem {Label("关于", systemImage: "info.circle.fill")}
+                Spacer(minLength: 0)
+            }
+            .padding()
+            .frame(width: 360, height: 480, alignment: .top)
+            .tabItem { Label("关于", systemImage: "info.circle.fill") }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification), perform: { notification in
             guard let window = notification.object as? NSWindow else { return }
@@ -215,7 +221,7 @@ struct 🐔🪺ManagementView: View {
     }
     
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 12) {
             // slot list only shown when there are 2+, to avoid one-row list chrome overhead
             if slots.count > 1 {
                 🐔🪺SlotStrip(
@@ -247,7 +253,7 @@ struct 🐔🪺ManagementView: View {
             } label: {
                 Label("+1只🐔", systemImage: "plus.square.dashed")
                     .frame(maxWidth: .infinity)
-                    .padding(6)
+                    .padding(8)
             }
             .buttonStyle(.plain)
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gray.opacity(0.4)))
