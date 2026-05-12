@@ -18,11 +18,10 @@ struct 🐔App: App {
     let persistenceController = PersistenceController.shared
 #endif
     
+    // SettingsView is hosted through AppDelegate.openSettings() to work around
+    // SwiftUI Settings scene not responding in LSUIElement apps on macOS 14+.
     var body: some Scene {
-        Settings {
-            SettingsView()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
-        }
+        Settings { EmptyView() }
     }
 }
 
@@ -31,6 +30,7 @@ let iconMinWidth = CGFloat(22);
 import AppKit
 class AppDelegate: NSObject, NSApplicationDelegate {
     var statusBarItem: NSStatusItem?
+    private var settingsWindow: NSWindow?
     
 #if DEBUG
     let persistenceController = PersistenceController.preview
@@ -42,13 +42,39 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSApplication.shared.terminate(nil)
     }
     
+    // SwiftUI `Settings` scene fails to respond in LSUIElement apps on macOS 14+,
+    // so roll our own NSWindow hosting SettingsView.
     @objc func openSettings() {
-        if #available(macOS 13, *) {
-            NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
-        } else {
-            NSApp.sendAction(Selector(("showPreferencesWindow:")), to: nil, from: nil)
+        assert(Thread.isMainThread)
+        NSApp.activate(ignoringOtherApps: true)
+        
+        if let w = settingsWindow {
+            w.makeKeyAndOrderFront(nil)
+            return
         }
-        NSApplication.shared.activate(ignoringOtherApps: true)
+        
+        let w = makeSettingsWindow()
+        settingsWindow = w
+        w.makeKeyAndOrderFront(nil)
+    }
+    
+    private func makeSettingsWindow() -> NSWindow {
+        let root = SettingsView()
+            .environment(\.managedObjectContext, persistenceController.container.viewContext)
+        let host = NSHostingController(rootView: root)
+        let w = NSWindow(contentViewController: host)
+        w.title = "不只因"
+        w.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
+        w.titleVisibility = .hidden
+        w.titlebarAppearsTransparent = true
+        w.isMovableByWindowBackground = true
+        w.isReleasedWhenClosed = false
+        // enables the preferences-style tab icons in the titlebar
+        w.toolbarStyle = .preference
+        // SettingsView's lazy-render gate matches on this exact identifier
+        w.identifier = NSUserInterfaceItemIdentifier("com_apple_SwiftUI_Settings_window")
+        w.center()
+        return w
     }
     
     func applicationDidFinishLaunching(_ aNotification: Notification) {
@@ -69,36 +95,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         statusBarItem?.button?.title = " "
         statusBarItem?.button?.addSubview(mainView)
         
-        // issue #33: macOS restores Settings window on login
-        suppressRestoredSettingsWindow()
-        
+        // issue #33: only auto-show settings on first launch; later launches keep quiet
         let defaults = UserDefaults.standard
         let hasLaunchedKey = "HasLaunchedBefore"
         if !defaults.bool(forKey: hasLaunchedKey) {
             defaults.set(true, forKey: hasLaunchedKey)
             openSettings()
         }
-    }
-    
-    private func suppressRestoredSettingsWindow() {
-        // restoration may land after launch finishes
-        closeRestoredSettingsWindows()
-        DispatchQueue.main.async { [weak self] in
-            self?.closeRestoredSettingsWindows()
-        }
-    }
-    
-    private func closeRestoredSettingsWindows() {
-        for window in NSApp.windows where isSettingsWindow(window) {
-            window.isRestorable = false
-            if window.isVisible {
-                window.orderOut(nil)
-            }
-        }
-    }
-    
-    private func isSettingsWindow(_ window: NSWindow) -> Bool {
-        guard let id = window.identifier?.rawValue else { return false }
-        return id.contains("Settings") || id.contains("Preferences")
     }
 }

@@ -38,18 +38,21 @@ final class 🧠🐔: 📡🐔 {
     deinit { stop() }
     
     func start() {
+        assert(Thread.isMainThread)
         guard timer == nil else { return }
-        timer = Timer.scheduledTimer(timeInterval: interval, target: self,
-                                     selector: #selector(tick(_:)),
-                                     userInfo: nil, repeats: true)
+        // block form + weak self: target-based timer retains self, creating a cycle
+        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+            self?.tick()
+        }
     }
     
     func stop() {
+        assert(Thread.isMainThread)
         timer?.invalidate()
         timer = nil
     }
     
-    @objc private func tick(_ timer: Timer) {
+    private func tick() {
         var numCPUsU: natural_t = 0
         let err: kern_return_t = host_processor_info(mach_host_self(), PROCESSOR_CPU_LOAD_INFO, &numCPUsU, &cpuInfo, &numCpuInfo)
         guard err == KERN_SUCCESS else {
