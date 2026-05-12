@@ -32,6 +32,8 @@ final class 🐔🪺 {
         ]
         let slots = (try? context.fetch(req)) ?? []
         
+        backfillStablePositionKeys(slots, context: context)
+        
         let alive = Set(slots.compactMap { $0.id })
         for (id, _) in items where !alive.contains(id) {
             items[id]?.teardown()
@@ -46,6 +48,41 @@ final class 🐔🪺 {
                 self?.confirmAndRemoveSlot(id: id)
             })
         }
+        
+        refreshAccessibility(slots: slots, context: context)
+    }
+    
+    /// Old slots persisted before the bartender-friendly change have no stablePositionKey.
+    /// Stamp them in one pass, avoiding collisions if several were created in the same second.
+    private func backfillStablePositionKeys(_ slots: [🐔🥚], context: NSManagedObjectContext) {
+        let now = Int(Date().timeIntervalSince1970)
+        var cursor = now
+        var used = Set(slots.compactMap { $0.stablePositionKey })
+        var changed = false
+        for slot in slots where slot.stablePositionKey == nil {
+            while used.contains(String(cursor)) { cursor += 1 }
+            let key = String(cursor)
+            slot.stablePositionKey = key
+            used.insert(key)
+            cursor += 1
+            changed = true
+        }
+        if changed { _ = PersistenceController.save(context: context) }
+    }
+    
+    private func refreshAccessibility(slots: [🐔🥚], context: NSManagedObjectContext) {
+        for (idx, slot) in slots.enumerated() {
+            guard let sid = slot.id, let item = items[sid] else { continue }
+            item.refreshAccessibility(index: idx, gifName: Self.gifName(for: slot, context: context))
+        }
+    }
+    
+    private static func gifName(for slot: 🐔🥚, context: NSManagedObjectContext) -> String {
+        guard let gifId = slot.gifId else { return "未选" }
+        let req: NSFetchRequest<ZhiyinEntity> = ZhiyinEntity.fetchRequest()
+        req.predicate = NSPredicate(format: "id=%@", gifId)
+        req.fetchLimit = 1
+        return (try? context.fetch(req))?.first?.name ?? "未选"
     }
     
     @discardableResult
@@ -59,9 +96,19 @@ final class 🐔🪺 {
         egg.autoReverse = true
         egg.speedProportional = true
         egg.order = Int32(items.count)
+        egg.stablePositionKey = Self.newStablePositionKey(context: context)
         _ = PersistenceController.save(context: context)
         reconcile()
         return egg
+    }
+    
+    /// Generate a unix-timestamp-based key, skipping any value already taken.
+    private static func newStablePositionKey(context: NSManagedObjectContext) -> String {
+        let req: NSFetchRequest<🐔🥚> = 🐔🥚.fetchRequest()
+        let taken = Set((try? context.fetch(req))?.compactMap { $0.stablePositionKey } ?? [])
+        var cursor = Int(Date().timeIntervalSince1970)
+        while taken.contains(String(cursor)) { cursor += 1 }
+        return String(cursor)
     }
     
     /// Delete a slot, but keep at least one.

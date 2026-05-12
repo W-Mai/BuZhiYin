@@ -17,5 +17,6 @@
         <attribute name="order" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="playSpeed" attributeType="Double" defaultValueString="0.5" usesScalarValueType="YES"/>
         <attribute name="speedProportional" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="stablePositionKey" optional="YES" attributeType="String"/>
     </entity>
 </model>

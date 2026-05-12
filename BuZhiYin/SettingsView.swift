@@ -40,6 +40,7 @@ struct SettingsView: View {
     private func setCurrentImageSet(_ id: String?) {
         selectedSlot?.gifId = id
         _ = PersistenceController.save(context: viewContext)
+        🐔🪺.shared.reconcile()
     }
     
     var body: some View {
@@ -407,6 +408,8 @@ struct 🥚GifPicker: View {
     private func setGifId(_ id: String?) {
         slot.gifId = id
         _ = PersistenceController.save(context: context)
+        // let 🐔🪺 refresh this slot's AX label with the new gif name
+        🐔🪺.shared.reconcile()
     }
     
     var body: some View {

@@ -22,8 +22,9 @@ final class 🐔🥚Item {
         
         let length = NSStatusItem.variableLength < iconMinWidth ? iconMinWidth : NSStatusItem.variableLength
         self.statusItem = NSStatusBar.system.statusItem(withLength: length)
-        // autosaveName must be stable per slot to keep menubar order across launches
-        self.statusItem.autosaveName = "🐔🥚-\(sid.uuidString)"
+        // readable, stable autosaveName for macOS + third-party menubar managers (Bartender etc.)
+        let key = slot.stablePositionKey ?? sid.uuidString
+        self.statusItem.autosaveName = "BuZhiYin-Chicken-\(key)"
         
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -67,6 +68,14 @@ final class 🐔🥚Item {
         hostingView?.removeFromSuperview()
         hostingView = nil
         NSStatusBar.system.removeStatusItem(statusItem)
+    }
+    
+    /// Update the button's AX label so menubar managers and VoiceOver identify this slot.
+    func refreshAccessibility(index: Int, gifName: String) {
+        assert(Thread.isMainThread)
+        let label = "不只因 · 第\(index + 1)只 · \(gifName)"
+        statusItem.button?.setAccessibilityLabel(label)
+        statusItem.button?.toolTip = label
     }
 }
 
