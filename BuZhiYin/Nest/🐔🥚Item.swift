@@ -29,6 +29,7 @@ final class 🐔🥚Item {
         let menu = NSMenu()
         menu.autoenablesItems = false
         let settingsItem = NSMenuItem(title: "设置", action: #selector(AppDelegate.openSettings), keyEquivalent: "")
+        settingsItem.image = Self.menuIcon("gearshape")
         menu.addItem(settingsItem)
         
         let addItem = NSMenuItem(title: "新增一只", action: nil, keyEquivalent: "")
@@ -36,6 +37,7 @@ final class 🐔🥚Item {
         addItem.target = addAction
         addItem.action = #selector(MenuActionTarget.invoke)
         addItem.representedObject = addAction   // retain
+        addItem.image = Self.menuIcon("plus.square.dashed")
         menu.addItem(addItem)
         
         let removeItem = NSMenuItem(title: "删除此只", action: nil, keyEquivalent: "")
@@ -43,6 +45,7 @@ final class 🐔🥚Item {
         removeItem.target = removeAction
         removeItem.action = #selector(MenuActionTarget.invoke)
         removeItem.representedObject = removeAction
+        removeItem.image = Self.menuIcon("trash")
         menu.addItem(removeItem)
         
         let gate = RemoveGate(menuItem: removeItem)
@@ -50,7 +53,9 @@ final class 🐔🥚Item {
         self.removeGate = gate
         
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "退出", action: #selector(AppDelegate.exitApp), keyEquivalent: ""))
+        let quitItem = NSMenuItem(title: "退出", action: #selector(AppDelegate.exitApp), keyEquivalent: "")
+        quitItem.image = Self.menuIcon("power")
+        menu.addItem(quitItem)
         
         self.statusItem.menu = menu
         
@@ -76,6 +81,21 @@ final class 🐔🥚Item {
         let label = "不只因 · 第\(index + 1)只 · \(gifName)"
         statusItem.button?.setAccessibilityLabel(label)
         statusItem.button?.toolTip = label
+    }
+    
+    private static func menuIcon(_ symbol: String) -> NSImage? {
+        let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
+        // template rendering lets the icon tint follow macOS menu foreground (light/dark)
+        return NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+            .withSymbolConfiguration(config)?
+            .withTemplate()
+    }
+}
+
+private extension NSImage {
+    func withTemplate() -> NSImage {
+        self.isTemplate = true
+        return self
     }
 }
 
