@@ -69,8 +69,36 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         statusBarItem?.button?.title = " "
         statusBarItem?.button?.addSubview(mainView)
         
-        if !LaunchAtLogin.isEnabled {
+        // issue #33: macOS restores Settings window on login
+        suppressRestoredSettingsWindow()
+        
+        let defaults = UserDefaults.standard
+        let hasLaunchedKey = "HasLaunchedBefore"
+        if !defaults.bool(forKey: hasLaunchedKey) {
+            defaults.set(true, forKey: hasLaunchedKey)
             openSettings()
         }
+    }
+    
+    private func suppressRestoredSettingsWindow() {
+        // restoration may land after launch finishes
+        closeRestoredSettingsWindows()
+        DispatchQueue.main.async { [weak self] in
+            self?.closeRestoredSettingsWindows()
+        }
+    }
+    
+    private func closeRestoredSettingsWindows() {
+        for window in NSApp.windows where isSettingsWindow(window) {
+            window.isRestorable = false
+            if window.isVisible {
+                window.orderOut(nil)
+            }
+        }
+    }
+    
+    private func isSettingsWindow(_ window: NSWindow) -> Bool {
+        guard let id = window.identifier?.rawValue else { return false }
+        return id.contains("Settings") || id.contains("Preferences")
     }
 }
