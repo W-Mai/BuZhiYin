@@ -84,45 +84,41 @@ struct 🐔View: View {
 }
 
 struct 🐔ViewAuto: View {
-    // any 📡🐔 can't be @ObservedObject (existential not concrete)
-    @ObservedObject private var 📡: 🧠🐔 = 🐔🪹.shared.cpu
-    
-    @Environment(\.managedObjectContext) private var viewContext
+    let width: CGFloat
+    let height: CGFloat
     @ObservedObject var slot: 🐔🥚
-    
-    @State var direction = 1
-    @State var imageIndex = 0
-    
-    @State var width: CGFloat
-    @State var height: CGFloat
-    
-    var entity: ZhiyinEntity? {
-        guard let gifId = slot.gifId else { return nil }
-        let req: NSFetchRequest<ZhiyinEntity> = ZhiyinEntity.fetchRequest()
-        req.predicate = NSPredicate(format: "id=%@", gifId)
-        guard let res = try? viewContext.fetch(req), res.count == 1 else { return nil }
-        return res.first
-    }
-    
-    init(width: CGFloat, height: CGFloat, slot: 🐔🥚) {
-        self.width = width
-        self.height = height
-        self.slot = slot
-    }
-    
+
     var body: some View {
-        let factor = Float(( slot.speedProportional
-                        ? 1.0001 - Double(📡.value)
-                        : Double(📡.value)) / 5 * (1.1 - slot.playSpeed))
-        
-        VStack {
-            🐔View(
-                entity: entity,
-                factor: clamp(factor, lowerBound: minInterval, upperBound: .infinity),
-                autoReverse: slot.autoReverse
-            )
+        SensorAnimation(slot: slot, reading: 🐔🪹.shared[slot.sensor])
             .frame(width: width, height: height)
-        }
+    }
+}
+
+private struct SensorAnimation: View {
+    @ObservedObject var reading: SensorReading
+    @FetchRequest private var images: FetchedResults<ZhiyinEntity>
+    let playSpeed: Double
+    let speedProportional: Bool
+    let autoReverse: Bool
+
+    init(slot: 🐔🥚, reading: SensorReading) {
+        self.reading = reading
+        playSpeed = slot.playSpeed
+        speedProportional = slot.speedProportional
+        autoReverse = slot.autoReverse
+        let request = ZhiyinEntity.fetchRequest()
+        request.predicate =
+            slot.gifId.flatMap(UUID.init(uuidString:)).map {
+                NSPredicate(format: "id == %@", $0 as NSUUID)
+            } ?? NSPredicate(value: false)
+        request.sortDescriptors = []
+        request.fetchLimit = 1
+        _images = FetchRequest(fetchRequest: request)
+    }
+
+    var body: some View {
+        let interval = (speedProportional ? 1.0001 - reading.value : reading.value) / 5 * (1.1 - playSpeed)
+        🐔View(entity: images.first, factor: max(Float(interval), minInterval), autoReverse: autoReverse)
     }
 }
 

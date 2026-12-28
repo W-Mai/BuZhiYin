@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA0000000000000000000016 /* NetworkSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000006 /* NetworkSampler.swift */; };
 		4500DC2929C2F22B00E745D1 /* LaunchAtLogin in Frameworks */ = {isa = PBXBuildFile; productRef = 4500DC2829C2F22B00E745D1 /* LaunchAtLogin */; };
 		452292ED29C8B10900B291DE /* jerry.gif in Resources */ = {isa = PBXBuildFile; fileRef = 452292E429C8B10900B291DE /* jerry.gif */; };
 		452292EE29C8B10900B291DE /* cat2.gif in Resources */ = {isa = PBXBuildFile; fileRef = 452292E529C8B10900B291DE /* cat2.gif */; };
@@ -44,6 +45,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		AA0000000000000000000006 /* NetworkSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkSampler.swift; sourceTree = "<group>"; };
+		AA0000000000000000000023 /* ZhiYinsSensors.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ZhiYinsSensors.xcdatamodel; sourceTree = "<group>"; };
 		452292E429C8B10900B291DE /* jerry.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = jerry.gif; sourceTree = "<group>"; };
 		452292E529C8B10900B291DE /* cat2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = cat2.gif; sourceTree = "<group>"; };
 		452292E629C8B10900B291DE /* color_worm.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = color_worm.gif; sourceTree = "<group>"; };
@@ -193,6 +196,7 @@
 				AA0000000000000000000001 /* 📡🐔.swift */,
 				AA0000000000000000000002 /* 🧠🐔.swift */,
 				AA0000000000000000000003 /* 🐔🪹.swift */,
+				AA0000000000000000000006 /* NetworkSampler.swift */,
 			);
 			path = Sensors;
 			sourceTree = "<group>";
@@ -334,6 +338,7 @@
 				AA0000000000000000000011 /* 📡🐔.swift in Sources */,
 				AA0000000000000000000012 /* 🧠🐔.swift in Sources */,
 				AA0000000000000000000013 /* 🐔🪹.swift in Sources */,
+				AA0000000000000000000016 /* NetworkSampler.swift in Sources */,
 				AA0000000000000000000014 /* 🐔🪺.swift in Sources */,
 				AA0000000000000000000015 /* 🐔🥚Item.swift in Sources */,
 			);
@@ -576,8 +581,9 @@
 				AA0000000000000000000021 /* ZhiYinsLegacy.xcdatamodel */,
 				AA0000000000000000000022 /* ZhiYinsSlots.xcdatamodel */,
 				4530F017299E9D910056556E /* ZhiYins.xcdatamodel */,
+				AA0000000000000000000023 /* ZhiYinsSensors.xcdatamodel */,
 			);
-			currentVersion = 4530F017299E9D910056556E /* ZhiYins.xcdatamodel */;
+			currentVersion = AA0000000000000000000023 /* ZhiYinsSensors.xcdatamodel */;
 			path = ZhiYins.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;

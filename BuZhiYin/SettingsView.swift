@@ -364,7 +364,21 @@ struct 🐔🪺Detail: View {
     let isPresented: Bool
     
     @State private var pop = false
-    
+
+    private func setting<Value>(
+        _ key: ReferenceWritableKeyPath<🐔🥚, Value>,
+        onChange: @escaping () -> Void = {}
+    ) -> Binding<Value> {
+        Binding(
+            get: { slot[keyPath: key] },
+            set: { value in
+                slot[keyPath: key] = value
+                _ = PersistenceController.save(context: context)
+                onChange()
+            }
+        )
+    }
+
     var body: some View {
         VStack(spacing: 10) {
             🥚GifPicker(
@@ -374,22 +388,16 @@ struct 🐔🪺Detail: View {
                 pop: $pop,
                 isPresented: isPresented
             )
-            
+
             Form {
-                Toggle("自动反转播放", isOn: Binding(
-                    get: { slot.autoReverse },
-                    set: { slot.autoReverse = $0; _ = PersistenceController.save(context: context) }
-                )).toggleStyle(.switch)
-                
-                Toggle("速度正比CPU", isOn: Binding(
-                    get: { slot.speedProportional },
-                    set: { slot.speedProportional = $0; _ = PersistenceController.save(context: context) }
-                )).toggleStyle(.switch)
-                
-                Slider(value: Binding(
-                    get: { slot.playSpeed },
-                    set: { slot.playSpeed = $0; _ = PersistenceController.save(context: context) }
-                )) {
+                Picker("传感器", selection: setting(\.sensor, onChange: 🐔🪺.shared.reconcile)) {
+                    ForEach(SensorKind.allCases, id: \.self) { kind in
+                        Text(kind.title).tag(kind)
+                    }
+                }
+                Toggle("自动反转播放", isOn: setting(\.autoReverse)).toggleStyle(.switch)
+                Toggle("读数越高，播放越快", isOn: setting(\.speedProportional)).toggleStyle(.switch)
+                Slider(value: setting(\.playSpeed)) {
                     Text("只因速")
                 }
             }

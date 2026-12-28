@@ -1,102 +1,58 @@
-//
-//  🧠🐔.swift
-//  BuZhiYin
-//
-//  Migrated from CpuUsage.swift.
-//  CPU usage credit VenoMKO: https://stackoverflow.com/a/6795612/1033581
-//
-
 import Foundation
 
-final class 🧠🐔: 📡🐔 {
-    @Published private(set) var value: Float = 0.1
-    
-    let displayName = "CPU"
-    let id = "cpu"
-    let interval: TimeInterval = 3
-    
-    private var cpuInfo: processor_info_array_t!
-    private var prevCpuInfo: processor_info_array_t?
-    private var numCpuInfo: mach_msg_type_number_t = 0
-    private var numPrevCpuInfo: mach_msg_type_number_t = 0
-    private var numCPUs: uint = 0
-    private var timer: Timer?
-    private let lock = NSLock()
-    
-    init() {
-        let mibKeys: [Int32] = [CTL_HW, HW_NCPU]
-        // sysctl Swift usage credit Matt Gallagher: https://github.com/mattgallagher/CwlUtils/blob/master/Sources/CwlUtils/CwlSysctl.swift
-        mibKeys.withUnsafeBufferPointer { mib in
-            var sizeOfNumCPUs: size_t = MemoryLayout<uint>.size
-            let status = sysctl(processor_info_array_t(mutating: mib.baseAddress), 2, &numCPUs, &sizeOfNumCPUs, nil, 0)
-            if status != 0 {
-                numCPUs = 1
+private let hostPort = mach_host_self()
+
+struct 🧠🐔: 📡🐔 {
+    private var previous: host_cpu_load_info?
+
+    mutating func sample() -> Double? {
+        var info = host_cpu_load_info()
+        let capacity = MemoryLayout.size(ofValue: info) / MemoryLayout<integer_t>.stride
+        var count = mach_msg_type_number_t(capacity)
+        let result = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: capacity) {
+                host_statistics(hostPort, HOST_CPU_LOAD_INFO, $0, &count)
             }
         }
+        guard result == KERN_SUCCESS, count == capacity else { return nil }
+        defer { previous = info }
+        guard let previous else { return nil }
+
+        // Mach returns wrapping UInt32 counters in user, system, idle, nice order.
+        let ticks = info.cpu_ticks
+        let last = previous.cpu_ticks
+        let busy = Double(ticks.0 &- last.0) + Double(ticks.1 &- last.1) + Double(ticks.3 &- last.3)
+        let total = busy + Double(ticks.2 &- last.2)
+        return total > 0 ? busy / total : nil
     }
-    
-    deinit { stop() }
-    
-    func start() {
-        assert(Thread.isMainThread)
-        guard timer == nil else { return }
-        // block form + weak self: target-based timer retains self, creating a cycle
-        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
-            self?.tick()
-        }
-    }
-    
-    func stop() {
-        assert(Thread.isMainThread)
-        timer?.invalidate()
-        timer = nil
-    }
-    
-    private func tick() {
-        var numCPUsU: natural_t = 0
-        let err: kern_return_t = host_processor_info(mach_host_self(), PROCESSOR_CPU_LOAD_INFO, &numCPUsU, &cpuInfo, &numCpuInfo)
-        guard err == KERN_SUCCESS else {
-            print("🧠🐔 host_processor_info failed")
-            return
-        }
-        
-        lock.lock()
-        var cusef: Float = 0.0
-        for i in 0 ..< Int32(numCPUs) {
-            var inUse: Int32
-            var total: Int32
-            if let prevCpuInfo = prevCpuInfo {
-                inUse = cpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_USER)]
-                - prevCpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_USER)]
-                + cpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_SYSTEM)]
-                - prevCpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_SYSTEM)]
-                + cpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_NICE)]
-                - prevCpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_NICE)]
-                total = inUse + (cpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_IDLE)]
-                                 - prevCpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_IDLE)])
-            } else {
-                inUse = cpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_USER)]
-                + cpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_SYSTEM)]
-                + cpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_NICE)]
-                total = inUse + cpuInfo[Int(CPU_STATE_MAX * i + CPU_STATE_IDLE)]
-            }
-            if total > 0 {
-                cusef += Float(inUse) / Float(total)
+}
+
+struct MemorySampler: 📡🐔 {
+    func sample() -> Double? {
+        var info = vm_statistics64()
+        let capacity = MemoryLayout.size(ofValue: info) / MemoryLayout<integer_t>.stride
+        var count = mach_msg_type_number_t(capacity)
+        let result = withUnsafeMutablePointer(to: &info) { pointer in
+            pointer.withMemoryRebound(to: integer_t.self, capacity: capacity) {
+                host_statistics64(hostPort, HOST_VM_INFO64, $0, &count)
             }
         }
-        value = cusef / Float(max(numCPUs, 1))
-        lock.unlock()
-        
-        if let prevCpuInfo = prevCpuInfo {
-            // vm_deallocate Swift usage credit rsfinn: https://stackoverflow.com/a/48630296/1033581
-            let prevCpuInfoSize: size_t = MemoryLayout<integer_t>.stride * Int(numPrevCpuInfo)
-            vm_deallocate(mach_task_self_, vm_address_t(bitPattern: prevCpuInfo), vm_size_t(prevCpuInfoSize))
-        }
-        
-        prevCpuInfo = cpuInfo
-        numPrevCpuInfo = numCpuInfo
-        
-        cpuInfo = nil
-        numCpuInfo = 0
+        let physical = Double(ProcessInfo.processInfo.physicalMemory)
+        guard result == KERN_SUCCESS, count == capacity, physical > 0 else { return nil }
+
+        // Estimate physical usage excluding file-backed and purgeable pages.
+        let resident = Double(info.active_count) + Double(info.inactive_count) + Double(info.speculative_count)
+        let used =
+            resident + Double(info.wire_count) + Double(info.compressor_page_count)
+            - Double(info.external_page_count) - Double(info.purgeable_count)
+        return used * Double(vm_page_size) / physical
+    }
+}
+
+struct LoadSampler: 📡🐔 {
+    func sample() -> Double? {
+        var average = 0.0
+        guard getloadavg(&average, 1) == 1 else { return nil }
+        return average / Double(max(ProcessInfo.processInfo.activeProcessorCount, 1))
     }
 }

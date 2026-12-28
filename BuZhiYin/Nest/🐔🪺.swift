@@ -30,7 +30,8 @@ final class 🐔🪺 {
             NSSortDescriptor(key: "order", ascending: true),
             NSSortDescriptor(key: "createdAt", ascending: true),
         ]
-        let slots = (try? context.fetch(req)) ?? []
+        guard let slots = try? context.fetch(req) else { return }
+        🐔🪹.shared.setActive(Set(slots.map(\.sensor)))
         
         backfillStablePositionKeys(slots, context: context)
         
