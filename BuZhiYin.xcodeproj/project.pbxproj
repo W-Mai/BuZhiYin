@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA0000000000000000000016 /* NetworkSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000006 /* NetworkSampler.swift */; };
 		4500DC2929C2F22B00E745D1 /* LaunchAtLogin in Frameworks */ = {isa = PBXBuildFile; productRef = 4500DC2829C2F22B00E745D1 /* LaunchAtLogin */; };
 		452292ED29C8B10900B291DE /* jerry.gif in Resources */ = {isa = PBXBuildFile; fileRef = 452292E429C8B10900B291DE /* jerry.gif */; };
 		452292EE29C8B10900B291DE /* cat2.gif in Resources */ = {isa = PBXBuildFile; fileRef = 452292E529C8B10900B291DE /* cat2.gif */; };
@@ -36,10 +37,16 @@
 		D828C8DE296C25940017BF51 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D828C8DD296C25940017BF51 /* Assets.xcassets */; };
 		D828C8E1296C25940017BF51 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D828C8E0296C25940017BF51 /* Preview Assets.xcassets */; };
 		D83C2A18296C860900697CA3 /* 🐔View.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83C2A17296C860900697CA3 /* 🐔View.swift */; };
-		D83C2A1A296C863500697CA3 /* CpuUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83C2A19296C863500697CA3 /* CpuUsage.swift */; };
+		AA0000000000000000000011 /* 📡🐔.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* 📡🐔.swift */; };
+		AA0000000000000000000012 /* 🧠🐔.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* 🧠🐔.swift */; };
+		AA0000000000000000000013 /* 🐔🪹.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* 🐔🪹.swift */; };
+		AA0000000000000000000014 /* 🐔🪺.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000004 /* 🐔🪺.swift */; };
+		AA0000000000000000000015 /* 🐔🥚Item.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000005 /* 🐔🥚Item.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		AA0000000000000000000006 /* NetworkSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkSampler.swift; sourceTree = "<group>"; };
+		AA0000000000000000000023 /* ZhiYinsSensors.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ZhiYinsSensors.xcdatamodel; sourceTree = "<group>"; };
 		452292E429C8B10900B291DE /* jerry.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = jerry.gif; sourceTree = "<group>"; };
 		452292E529C8B10900B291DE /* cat2.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = cat2.gif; sourceTree = "<group>"; };
 		452292E629C8B10900B291DE /* color_worm.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = color_worm.gif; sourceTree = "<group>"; };
@@ -49,6 +56,8 @@
 		452292EA29C8B10900B291DE /* 3body.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = 3body.gif; sourceTree = "<group>"; };
 		452292EB29C8B10900B291DE /* my0.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = my0.gif; sourceTree = "<group>"; };
 		452292EC29C8B10900B291DE /* everonecat0.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = everonecat0.gif; sourceTree = "<group>"; };
+		AA0000000000000000000021 /* ZhiYinsLegacy.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ZhiYinsLegacy.xcdatamodel; sourceTree = "<group>"; };
+		AA0000000000000000000022 /* ZhiYinsSlots.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ZhiYinsSlots.xcdatamodel; sourceTree = "<group>"; };
 		4530F017299E9D910056556E /* ZhiYins.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ZhiYins.xcdatamodel; sourceTree = "<group>"; };
 		454D58F329FE7C83006319A3 /* 🐔💩.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🐔💩.swift"; sourceTree = "<group>"; };
 		4575AFB029CF5CFC001816D9 /* PRIVACY */ = {isa = PBXFileReference; lastKnownFileType = text; path = PRIVACY; sourceTree = "<group>"; };
@@ -73,7 +82,11 @@
 		D828C8E0296C25940017BF51 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		D828C8E2296C25940017BF51 /* BuZhiYin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BuZhiYin.entitlements; sourceTree = "<group>"; };
 		D83C2A17296C860900697CA3 /* 🐔View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🐔View.swift"; sourceTree = "<group>"; };
-		D83C2A19296C863500697CA3 /* CpuUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CpuUsage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000001 /* 📡🐔.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "📡🐔.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000002 /* 🧠🐔.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🧠🐔.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000003 /* 🐔🪹.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🐔🪹.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000004 /* 🐔🪺.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🐔🪺.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000005 /* 🐔🥚Item.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🐔🥚Item.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -158,7 +171,8 @@
 			children = (
 				45A3126129AD366C0069F735 /* DefaultGIF */,
 				45E8EA252974541E000D163E /* SettingsView.swift */,
-				D83C2A19296C863500697CA3 /* CpuUsage.swift */,
+				AA00000000000000000000F0 /* Sensors */,
+				AA00000000000000000000F1 /* Nest */,
 				D828C8D9296C25930017BF51 /* 🐔App.swift */,
 				D83C2A17296C860900697CA3 /* 🐔View.swift */,
 				D828C8DD296C25940017BF51 /* Assets.xcassets */,
@@ -174,6 +188,26 @@
 				D828C8E0296C25940017BF51 /* Preview Assets.xcassets */,
 			);
 			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		AA00000000000000000000F0 /* Sensors */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000001 /* 📡🐔.swift */,
+				AA0000000000000000000002 /* 🧠🐔.swift */,
+				AA0000000000000000000003 /* 🐔🪹.swift */,
+				AA0000000000000000000006 /* NetworkSampler.swift */,
+			);
+			path = Sensors;
+			sourceTree = "<group>";
+		};
+		AA00000000000000000000F1 /* Nest */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000004 /* 🐔🪺.swift */,
+				AA0000000000000000000005 /* 🐔🥚Item.swift */,
+			);
+			path = Nest;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -300,8 +334,13 @@
 				458BE94129A1101200CC2D4B /* Utils.swift in Sources */,
 				454D58F429FE7C83006319A3 /* 🐔💩.swift in Sources */,
 				458BE93B299F4CB300CC2D4B /* Persistence.swift in Sources */,
-				D83C2A1A296C863500697CA3 /* CpuUsage.swift in Sources */,
 				D83C2A18296C860900697CA3 /* 🐔View.swift in Sources */,
+				AA0000000000000000000011 /* 📡🐔.swift in Sources */,
+				AA0000000000000000000012 /* 🧠🐔.swift in Sources */,
+				AA0000000000000000000013 /* 🐔🪹.swift in Sources */,
+				AA0000000000000000000016 /* NetworkSampler.swift in Sources */,
+				AA0000000000000000000014 /* 🐔🪺.swift in Sources */,
+				AA0000000000000000000015 /* 🐔🥚Item.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -433,7 +472,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 30;
+				CURRENT_PROJECT_VERSION = 35;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"BuZhiYin/Preview Content\"";
 				DEVELOPMENT_TEAM = 3T73Y2T897;
@@ -449,7 +488,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 2.3.0;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = studio.xclz.BuZhiYin;
 				PRODUCT_NAME = "不只因";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -468,7 +507,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 30;
+				CURRENT_PROJECT_VERSION = 35;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"BuZhiYin/Preview Content\"";
 				DEVELOPMENT_TEAM = 3T73Y2T897;
@@ -484,7 +523,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 11.5;
-				MARKETING_VERSION = 2.3.0;
+				MARKETING_VERSION = 2.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = studio.xclz.BuZhiYin;
 				PRODUCT_NAME = "不只因";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -539,9 +578,12 @@
 		4530F016299E9D910056556E /* ZhiYins.xcdatamodeld */ = {
 			isa = XCVersionGroup;
 			children = (
+				AA0000000000000000000021 /* ZhiYinsLegacy.xcdatamodel */,
+				AA0000000000000000000022 /* ZhiYinsSlots.xcdatamodel */,
 				4530F017299E9D910056556E /* ZhiYins.xcdatamodel */,
+				AA0000000000000000000023 /* ZhiYinsSensors.xcdatamodel */,
 			);
-			currentVersion = 4530F017299E9D910056556E /* ZhiYins.xcdatamodel */;
+			currentVersion = AA0000000000000000000023 /* ZhiYinsSensors.xcdatamodel */;
 			path = ZhiYins.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;
