@@ -90,7 +90,12 @@ struct PersistenceController {
     static func seedFirstSlotIfNeeded(context: NSManagedObjectContext) {
         let req: NSFetchRequest<🐔🥚> = 🐔🥚.fetchRequest()
         req.fetchLimit = 1
-        if let count = try? context.count(for: req), count > 0 { return }
+        do {
+            guard try context.count(for: req) == 0 else { return }
+        } catch {
+            NSLog("Cannot check existing menu bar items: %@", error.localizedDescription)
+            return
+        }
         
         let egg = 🐔🥚(context: context)
         egg.id = UUID()

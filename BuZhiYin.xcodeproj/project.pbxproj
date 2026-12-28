@@ -53,6 +53,8 @@
 		452292EA29C8B10900B291DE /* 3body.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = 3body.gif; sourceTree = "<group>"; };
 		452292EB29C8B10900B291DE /* my0.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = my0.gif; sourceTree = "<group>"; };
 		452292EC29C8B10900B291DE /* everonecat0.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = everonecat0.gif; sourceTree = "<group>"; };
+		AA0000000000000000000021 /* ZhiYinsLegacy.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ZhiYinsLegacy.xcdatamodel; sourceTree = "<group>"; };
+		AA0000000000000000000022 /* ZhiYinsSlots.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ZhiYinsSlots.xcdatamodel; sourceTree = "<group>"; };
 		4530F017299E9D910056556E /* ZhiYins.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = ZhiYins.xcdatamodel; sourceTree = "<group>"; };
 		454D58F329FE7C83006319A3 /* 🐔💩.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "🐔💩.swift"; sourceTree = "<group>"; };
 		4575AFB029CF5CFC001816D9 /* PRIVACY */ = {isa = PBXFileReference; lastKnownFileType = text; path = PRIVACY; sourceTree = "<group>"; };
@@ -571,6 +573,8 @@
 		4530F016299E9D910056556E /* ZhiYins.xcdatamodeld */ = {
 			isa = XCVersionGroup;
 			children = (
+				AA0000000000000000000021 /* ZhiYinsLegacy.xcdatamodel */,
+				AA0000000000000000000022 /* ZhiYinsSlots.xcdatamodel */,
 				4530F017299E9D910056556E /* ZhiYins.xcdatamodel */,
 			);
 			currentVersion = 4530F017299E9D910056556E /* ZhiYins.xcdatamodel */;
