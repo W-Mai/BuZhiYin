@@ -10,6 +10,8 @@ import LaunchAtLogin
 import UniformTypeIdentifiers
 
 struct SettingsView: View {
+    static let windowIdentifier = NSUserInterfaceItemIdentifier("BuZhiYin.Settings")
+
     @AppStorage("ThemeMode") private var themeMode = 0
     
     @Environment(\.managedObjectContext) private var viewContext
@@ -27,8 +29,7 @@ struct SettingsView: View {
     private var slots: FetchedResults<🐔🥚>
     
     @State private var selectedSlotId: UUID?
-    @State private var isPresented = false
-    @State private var pop = false
+    @State private var showsPreviews = true
     
     private var selectedSlot: 🐔🥚? {
         if let id = selectedSlotId, let hit = slots.first(where: { $0.id == id }) {
@@ -47,13 +48,16 @@ struct SettingsView: View {
         TabView {
             
             // MARK: TAB 1 鸡窝管理
-            🐔🪺ManagementView(
-                slots: Array(slots),
-                selectedSlotId: $selectedSlotId,
-                context: viewContext,
-                gifItems: Array(items),
-                isPresented: isPresented
-            )
+            VStack {
+                if showsPreviews {
+                    🐔🪺ManagementView(
+                        slots: Array(slots),
+                        selectedSlotId: $selectedSlotId,
+                        context: viewContext,
+                        gifItems: Array(items)
+                    )
+                }
+            }
             .padding()
             .frame(width: 360, height: 480, alignment: .top)
             .tabItem { Label("鸡窝管理", systemImage: "square.grid.2x2") }
@@ -136,36 +140,23 @@ struct SettingsView: View {
             .frame(width: 360, height: 480, alignment: .top)
             .tabItem { Label("关于", systemImage: "info.circle.fill") }
         }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification), perform: { notification in
-            guard let window = notification.object as? NSWindow else { return }
-            if window.styleMask.contains(.titled) {
-                debugPrint("俺出来了！")
-                debugPrint(notification)
-                debugPrint(window.identifier?.rawValue ?? "")
-                if #available(macOS 13, *) {
-                    if window.identifier?.rawValue == "com_apple_SwiftUI_Settings_window" {
-                        isPresented = true
-                    }
-                } else {
-                    isPresented = true
-                }
-            }
-        })
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification), perform: { notification in
-            guard let window = notification.object as? NSWindow else { return }
-            if window.styleMask.contains(.titled) {
-                debugPrint("俺回去了！")
-                debugPrint(notification)
-                debugPrint(window.identifier?.rawValue ?? "")
-                if #available(macOS 13, *) {
-                    if window.identifier?.rawValue == "com_apple_SwiftUI_Settings_window" {
-                        isPresented = false
-                    }
-                } else {
-                    isPresented = true
-                }
-            }
-        })
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) {
+            updatePreviews(for: $0, visible: true)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didDeminiaturizeNotification)) {
+            updatePreviews(for: $0, visible: true)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didMiniaturizeNotification)) {
+            updatePreviews(for: $0, visible: false)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) {
+            updatePreviews(for: $0, visible: false)
+        }
+    }
+
+    private func updatePreviews(for notification: Notification, visible: Bool) {
+        guard let window = notification.object as? NSWindow, window.identifier == Self.windowIdentifier else { return }
+        showsPreviews = visible
     }
 }
 
@@ -212,7 +203,6 @@ struct 🐔🪺ManagementView: View {
     @Binding var selectedSlotId: UUID?
     let context: NSManagedObjectContext
     let gifItems: [ZhiyinEntity]
-    let isPresented: Bool
     
     private var activeSlot: 🐔🥚? {
         if let id = selectedSlotId, let hit = slots.first(where: { $0.id == id }) {
@@ -240,8 +230,7 @@ struct 🐔🪺ManagementView: View {
                 🐔🪺Detail(
                     slot: slot,
                     context: context,
-                    gifItems: gifItems,
-                    isPresented: isPresented
+                    gifItems: gifItems
                 )
             } else {
                 Text("空").foregroundColor(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -361,7 +350,6 @@ struct 🐔🪺Detail: View {
     @ObservedObject var slot: 🐔🥚
     let context: NSManagedObjectContext
     let gifItems: [ZhiyinEntity]
-    let isPresented: Bool
     
     @State private var pop = false
 
@@ -385,8 +373,7 @@ struct 🐔🪺Detail: View {
                 slot: slot,
                 items: gifItems,
                 context: context,
-                pop: $pop,
-                isPresented: isPresented
+                pop: $pop
             )
 
             Form {
@@ -411,97 +398,99 @@ struct 🥚GifPicker: View {
     let items: [ZhiyinEntity]
     let context: NSManagedObjectContext
     @Binding var pop: Bool
-    let isPresented: Bool
-    
+
     private func setGifId(_ id: String?) {
         slot.gifId = id
         _ = PersistenceController.save(context: context)
         // let 🐔🪺 refresh this slot's AX label with the new gif name
         🐔🪺.shared.reconcile()
     }
-    
+
     var body: some View {
-        if isPresented {
-            ScrollViewReader { scrollView in
-                ScrollView(showsIndicators: false) {
-                    VStack {
-                        ForEach(items) { item in
-                            let selected = slot.gifId == item.id?.uuidString
-                            let sizeScale: CGFloat = selected ? 1.5 : 1
-                            
-                            HStack {
-                                🐔View(entity: item, factor: selected ? 0.1 : 0.5).frame(
-                                    width: 30 * sizeScale,
-                                    height: 30 * sizeScale
-                                )
-                                .cornerRadius(8).animation(.none)
-                                Text(item.name!)
-                                Spacer()
-                                
-                                if selected {
-                                    EditButtonWithPopover(isPresented: $pop) {
-                                        Edit🐔View(item: item)
-                                    }
+        ScrollViewReader { scrollView in
+            ScrollView(showsIndicators: false) {
+                VStack {
+                    ForEach(items) { item in
+                        let selected = slot.gifId == item.id?.uuidString
+                        let sizeScale: CGFloat = selected ? 1.5 : 1
+
+                        HStack {
+                            🐔View(entity: item, factor: selected ? 0.1 : 0.5).frame(
+                                width: 30 * sizeScale,
+                                height: 30 * sizeScale
+                            )
+                            .cornerRadius(8).animation(.none)
+                            Text(item.name!)
+                            Spacer()
+
+                            if selected {
+                                EditButtonWithPopover(isPresented: $pop) {
+                                    Edit🐔View(item: item)
                                 }
                             }
-                            .padding(4)
+                        }
+                        .padding(4)
+                        .background(Color.secondary.colorInvert())
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .stroke(selected ? Color.accentColor : Color.clear, lineWidth: 2)
+                        )
+                        .frame(height: 32 * sizeScale)
+                        .scaleEffect(selected ? 1 : 0.86)
+                        .onTapGesture {
+                            setGifId(item.id?.uuidString)
+                        }
+                        .id(item.id!.uuidString)
+                    }
+                    .onChange(of: slot.gifId) { newValue in
+                        withAnimation {
+                            scrollView.scrollTo(newValue, anchor: .center)
+                        }
+                    }
+
+                    if items.count == 0 {
+                        Button {
+                            _ = PersistenceController.fillWithDefault🐔(context: context)
+                            _ = PersistenceController.save(context: context)
+                            setGifId("EF2FA09B-20C4-4078-84AD-6879DF5D2DC5")
+                        } label: {
+                            Label("添加默认小🐔们！！", systemImage: "plus.square")
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(8)
+                                .background(Color.accentColor)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }.buttonStyle(.plain)
+                        Text("或者")
+                    }
+
+                    Button {
+                        let newZhiyin = PersistenceController.createDefault🐔(context: context)
+                        setGifId(newZhiyin.id?.uuidString)
+                        pop = true
+                        _ = PersistenceController.save(context: context)
+                    } label: {
+                        Label("+1种🐔素材", systemImage: "plus.square.dashed")
+                            .padding(8)
                             .background(Color.secondary.colorInvert())
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .stroke(selected ? Color.accentColor : Color.clear, lineWidth: 2))
-                            .frame(height: 32 * sizeScale)
-                            .scaleEffect(selected ? 1 : 0.86)
-                            .onTapGesture {
-                                setGifId(item.id?.uuidString)
-                            }
-                            .id(item.id!.uuidString)
-                        }
-                        .onChange(of: slot.gifId) { newValue in
-                            withAnimation {
-                                scrollView.scrollTo(newValue, anchor: .center)
-                            }
-                        }
-                        
-                        if items.count == 0 {
-                            Button {
-                                _ = PersistenceController.fillWithDefault🐔(context: context)
-                                _ = PersistenceController.save(context: context)
-                                setGifId("EF2FA09B-20C4-4078-84AD-6879DF5D2DC5")
-                            } label: {
-                                Label("添加默认小🐔们！！", systemImage: "plus.square")
-                                    .foregroundColor(.white)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(8)
-                                    .background(Color.accentColor)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            }.buttonStyle(.plain)
-                            Text("或者")
-                        }
-                        
-                        Button {
-                            let newZhiyin = PersistenceController.createDefault🐔(context: context)
-                            setGifId(newZhiyin.id?.uuidString)
-                            pop = true
-                            _ = PersistenceController.save(context: context)
-                        } label: {
-                            Label("+1种🐔素材", systemImage: "plus.square.dashed")
-                                .padding(8)
-                                .background(Color.secondary.colorInvert())
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
                                     .stroke(Color.secondary))
-                        }.buttonStyle(.plain)
-                    }
-                    .padding(10)
+                    }.buttonStyle(.plain)
                 }
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .padding(10)
+            }
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .stroke(Color.gray.opacity(0.2), lineWidth: 2)
-                    .padding(4))
-                .onAppear {
-                    withAnimation { scrollView.scrollTo(slot.gifId, anchor: .center) }
-                }
-            }.animation(.spring(response: 0.2))
-        }
+                    .padding(4)
+            )
+            .onAppear {
+                withAnimation { scrollView.scrollTo(slot.gifId, anchor: .center) }
+            }
+        }.animation(.spring(response: 0.2))
     }
 }
 

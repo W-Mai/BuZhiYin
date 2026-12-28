@@ -6,6 +6,7 @@
 //  Collaborator: W-Mai
 //
 
+import Combine
 import SwiftUI
 
 /*
@@ -37,18 +38,20 @@ struct AutoInvertImage: View {
 }
 
 struct 🐔View: View {
-    var entity: ZhiyinEntity?
-    var factor: Float
-    var autoReverse = true
-    
-    @State var direction = 1
-    @State var imageIndex = 0
-    
+    let entity: ZhiyinEntity?
+    let autoReverse: Bool
+    private let timer: Publishers.Autoconnect<Timer.TimerPublisher>
+
+    @State private var direction = 1
+    @State private var imageIndex = 0
+
+    init(entity: ZhiyinEntity?, factor: Float, autoReverse: Bool = true) {
+        self.entity = entity
+        self.autoReverse = autoReverse
+        timer = Timer.publish(every: TimeInterval(factor), on: .main, in: .common).autoconnect()
+    }
+
     var body: some View {
-        let timer = Timer.publish(every: TimeInterval(factor),
-                                  on: .main,
-                                  in: .common).autoconnect()
-        
         VStack {
             if entity != nil {
                 AutoInvertImage(

@@ -71,8 +71,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         w.isReleasedWhenClosed = false
         // enables the preferences-style tab icons in the titlebar
         w.toolbarStyle = .preference
-        // SettingsView's lazy-render gate matches on this exact identifier
-        w.identifier = NSUserInterfaceItemIdentifier("com_apple_SwiftUI_Settings_window")
+        w.identifier = SettingsView.windowIdentifier
         w.center()
         return w
     }
